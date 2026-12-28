@@ -22,7 +22,13 @@
     </symbol>
   </svg>
   <header>
-    <a class="name" href="#top"><svg class="star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0v32M2 8l28 16M2 24L30 8" stroke="currentColor" stroke-width="6"/></svg><span>Shambhu Shah</span></a>
+    <a class="name" href="#top">
+      <svg class="star" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 0v32M2 8l28 16M2 24L30 8" stroke="currentColor" stroke-width="6"/></svg>
+      <span class="signature">Shambhu Shah<svg class="flourish" viewBox="0 0 200 24" aria-hidden="true">
+        <path pathLength="1" d="M3 15 C42 3 99 5 130 14 C161 23 169 1 154 2 C138 3 134 26 162 21 Q180 18 197 5"/>
+        <path pathLength="1" d="M184 5 Q192 6 197 5 Q193 11 191 17"/>
+      </svg></span>
+    </a>
     <nav>
       <a href="#work"><span lang="en">Work</span><span lang="ja">開発実績</span></a>
       <a href="#skills"><span lang="en">Skills</span><span lang="ja">スキル</span></a>
@@ -43,14 +49,21 @@
         <p lang="en">I build Java backends in Osaka. I have three years of experience developing business software and processing healthcare data.</p>
         <p lang="ja">Javaによる業務システムの開発と医療データの処理に3年間携わってきました。現在は大阪でバックエンド開発を担当しています。</p>
         <div class="actions">
-          <a class="primary" href="#work"><span lang="en">View work</span><span lang="ja">開発実績を見る</span></a>
-          <a class="download" id="resume" href="cv/Shambhu_Shah_Resume.pdf" type="application/pdf" hreflang="en" download>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
-            </svg>
-            <span lang="en">Download CV<small>PDF · 1 page</small></span>
-            <span lang="ja">職務経歴書<span class="sr-only">をダウンロード</span><small>PDF · 1ページ</small></span>
-          </a>
+          <a class="primary" href="#work"><span lang="en">View work</span><span lang="ja"><span class="work-prefix">開発</span>実績を見る</span></a>
+          <div class="cv-actions">
+            <a class="cv-preview" href="cv/Shambhu_Shah_Resume.pdf" type="application/pdf" hreflang="en" target="_blank" rel="noopener noreferrer">
+              <span lang="en">View CV<span class="sr-only"> (opens in a new tab)</span><small>PDF · 1 page</small></span>
+              <span lang="ja"><span class="sr-only">職務</span>経歴書を見る<span class="sr-only">（新しいタブで開きます）</span><small>PDF · 1ページ</small></span>
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+            </a>
+            <a class="download" id="resume" href="cv/Shambhu_Shah_Resume.pdf" type="application/pdf" hreflang="en" download title="Download CV">
+              <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+              </svg>
+              <span class="sr-only" lang="en">Download CV</span>
+              <span class="sr-only" lang="ja">職務経歴書をダウンロード</span>
+            </a>
+          </div>
           <div class="profiles">
             <a href="https://github.com/shambhushah" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
               <svg aria-hidden="true" viewBox="0 0 16 16"><use href="#github-icon"/></svg>
@@ -68,10 +81,15 @@
         <div class="label"><span lang="en">Current project</span><span lang="ja">現在のプロジェクト</span></div>
         <h2><span lang="en">Business software built on UNIVEAM</span><span lang="ja">UNIVEAMを活用した<br>法人向けシステム開発</span></h2>
         <p class="caption">Sakura Corporation · <span lang="en">Osaka</span><span lang="ja">大阪</span></p>
+        <a class="tech project-link" href="https://www.tex.nipponsteel.com/pdf/4822/" hreflang="ja" type="application/pdf" target="_blank" rel="noopener noreferrer">
+          <span lang="en">UNIVEAM brochure (Japanese PDF)<span class="sr-only"> (opens in a new tab)</span></span>
+          <span lang="ja">UNIVEAM 製品カタログ（PDF）<span class="sr-only">（新しいタブで開きます）</span></span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
       </div>
       <div>
-        <p lang="en">I build and customize software for business clients using the UNIVEAM architecture. I trace production errors across modules and fix the underlying bugs.</p>
-        <p lang="ja">UNIVEAMのアーキテクチャを活用し、顧客の業務に合わせて法人向けパッケージを開発・改修しています。複数のモジュールにまたがる本番障害の原因を特定し、不具合を修正しています。</p>
+        <p lang="en">I build and customize software for clients using UNIVEAM, a system for managing equipment maintenance. I trace production errors across modules and fix the underlying bugs.</p>
+        <p lang="ja">設備保全管理システム「UNIVEAM」をベースに、顧客の業務に合わせて法人向けパッケージを開発・改修しています。複数のモジュールにまたがる本番障害の原因を特定し、不具合を修正しています。</p>
         <details>
           <summary><span lang="en">Upgrade checks and testing</span><span lang="ja">バージョンアップ前の調査とテスト</span></summary>
           <p lang="en">I checked the code for compatibility risks ahead of planned Java and PostgreSQL upgrades. I also set up development and test servers and used test cases documented in Excel to verify how data moved through the application.</p>

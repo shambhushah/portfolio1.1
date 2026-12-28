@@ -21,7 +21,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const controls = document.querySelectorAll('[data-locale]');
-    const resume = document.querySelector('#resume');
+    const cvLinks = document.querySelectorAll('.cv-actions a');
     const header = document.querySelector('header');
     const landmarks = document.querySelectorAll('main section, article, dl > div, footer');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,8 +31,11 @@
       document.documentElement.lang = lang;
       document.title = 'Shambhu Shah | ' + languages[lang].title;
       document.querySelector('meta[name=description]').content = languages[lang].description;
-      resume.href = 'cv/' + languages[lang].resume;
-      resume.hreflang = lang;
+      cvLinks.forEach(link => {
+        link.href = 'cv/' + languages[lang].resume;
+        link.hreflang = lang;
+        if (link.hasAttribute('download')) link.title = link.querySelector('[lang=' + lang + ']').textContent;
+      });
       controls.forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.locale === lang));
       });

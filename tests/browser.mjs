@@ -121,23 +121,37 @@ try {
       assert(check.cv.endsWith('/cv/'+filename));
       const resume = await run(`(() => {
         const link=document.querySelector('#resume'), rect=link.getBoundingClientRect();
+        const preview=document.querySelector('.cv-preview'), viewRect=preview.getBoundingClientRect();
         const primary=document.querySelector('.actions .primary').getBoundingClientRect();
         return {lang:link.hreflang, download:link.hasAttribute('download'), type:link.type,
-          detail:link.innerText.includes('PDF · 1'+(link.hreflang==='ja'?'ページ':' page')),
-          aligned:Math.abs(rect.top-primary.top)<1 && rect.height>=44 && rect.right<=innerWidth};
+          preview:preview.href===link.href && preview.hreflang===link.hreflang &&
+            !preview.hasAttribute('download') && preview.target==='_blank' && preview.relList.contains('noopener'),
+          detail:preview.innerText.includes('PDF · 1'+(link.hreflang==='ja'?'ページ':' page')),
+          aligned:Math.abs(rect.top-primary.top)<1 && viewRect.top===rect.top &&
+            viewRect.height>=44 && rect.height>=44 && rect.right<=innerWidth};
       })()`);
-      assert.deepEqual(resume,{lang,download:true,type:'application/pdf',detail:true,aligned:true},
+      assert.deepEqual(resume,{lang,download:true,type:'application/pdf',preview:true,detail:true,aligned:true},
         JSON.stringify({width,lang,resume}));
       if (width===1440 || width===390) {
         const file = join(downloads,filename);
         const original = readFileSync(join('cv',filename));
         assert.equal(original.subarray(0,5).toString(),'%PDF-');
+        await click('.cv-preview');
+        let tab;
+        for (let i=0; i<60 && !tab; i++) {
+          await pause(40);
+          tab = (await send('Target.getTargets')).targetInfos.find(t=>t.type==='page' && t.url===check.cv);
+        }
+        assert(tab && !existsSync(file), 'Preview must open the CV in a new tab');
+        await send('Target.closeTarget',{targetId:tab.targetId});
+        await send('Page.bringToFront');
+        await run('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
         await click('#resume');
         for (let i=0; i<100 && !existsSync(file); i++) await pause(40);
         assert(readFileSync(file).equals(original), 'Downloaded CV differs from '+filename);
         unlinkSync(file);
         assert.equal(await run('location.pathname'),'/');
-        console.log('Verified PDF download',width,lang);
+        console.log('Verified PDF preview and download',width,lang);
       }
       const profiles = await run(`[...document.querySelectorAll('.profiles a')].map(link=>{
         const glyph=link.querySelector('svg').getBBox(), r=link.getBoundingClientRect();
@@ -150,6 +164,14 @@ try {
         ['LinkedIn','https://www.linkedin.com/in/shambhu-shah455/',true,true]
       ];
       assert.deepEqual(profiles,[...expectedProfiles,...expectedProfiles]);
+      const brochure = await run(`(() => {
+        const link = document.querySelector('#work a[type="application/pdf"]');
+        const rect = link.getBoundingClientRect();
+        return [link.href, link.hreflang, link.target, link.relList.contains('noopener'),
+          rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth,
+          link.innerText.includes(document.documentElement.lang === 'ja' ? '製品カタログ' : 'Japanese PDF')];
+      })()`);
+      assert.deepEqual(brochure,['https://www.tex.nipponsteel.com/pdf/4822/','ja','_blank',true,true,true]);
       const capture = [1440,1366,820,768,390,320].includes(width);
       if(capture) await screenshot('hero-'+width+'-'+lang);
       if(capture) await screenshot('page-'+width+'-'+lang, true);
@@ -187,7 +209,11 @@ try {
       if(capture) await screenshot('scrolled-'+width+'-'+lang);
       for(const id of ['education','experience','skills','work']){
         await click('nav a[href="#'+id+'"]');
-        await pause(36);
+        // A tab returning from the PDF viewer may need extra frames to process the hash change.
+        for (let attempt=0; attempt<12; attempt++) {
+          await pause(25);
+          if (await run(`location.hash==='#${id}' && document.querySelector('nav [aria-current]')?.hash===location.hash`)) break;
+        }
         const state=await run(`(() => {
           const section=document.getElementById('${id}').getBoundingClientRect();
           const bar=document.querySelector('header').getBoundingClientRect();
