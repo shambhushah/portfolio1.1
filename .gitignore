@@ -1,0 +1,13 @@
+# Local previews, design drafts, and build output
+/work/
+/dist/
+/assets/osaka.png
+/node_modules/
+.DS_Store
+*.log
+
+# Editable résumés and local configuration
+/cv/*.docx
+/cv/~$*
+.env
+.env.*

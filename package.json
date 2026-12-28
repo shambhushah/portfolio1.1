@@ -1,0 +1,9 @@
+{
+  "name": "shambhu-shah-portfolio",
+  "private": true,
+  "scripts": {
+    "test": "node tests/browser.mjs",
+    "build": "node --check assets/contact.js && node --check assets/language.js && node --check assets/navigation.js && node build.mjs",
+    "start": "npm run build && python3 -m http.server 4173 --directory dist --bind 127.0.0.1"
+  }
+}
