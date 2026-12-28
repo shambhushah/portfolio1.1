@@ -11,32 +11,53 @@
   const englishTopics = [...topics.options].map(option => option.textContent);
   const japaneseTopics = ['選択してください', '採用・求人', '開発のご相談', '協業のご提案', 'その他'];
   const japanese = () => document.documentElement.lang === 'ja';
+  const messages = {
+    en: {
+      required: 'Required',
+      email: 'e.g. a@example.com',
+      url: 'e.g. https://…'
+    },
+    ja: {
+      required: '必須です',
+      email: '例：a@example.com',
+      url: '例：https://…'
+    }
+  };
 
   function open(event) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (dialog.open) return;
     const labels = japanese() ? japaneseTopics : englishTopics;
     [...topics.options].forEach((option, i) => { option.textContent = labels[i]; });
+    // A saved draft can be reopened after changing languages.
+    inputs.filter(input => input.getAttribute('aria-invalid') === 'true').forEach(validate);
     dialog.showModal();
     dialog.scrollTop = 0;
+    dialog.classList.add('visible');
     if (!confirmation.hidden) confirmation.querySelector('button').focus();
     else if (matchMedia('(pointer:fine)').matches && !fields.disabled) inputs[0].focus();
   }
 
   function close() {
-    if (!dialog.open || dialog.classList.contains('leaving')) return;
-    function finish() {
-      dialog.close();
-      dialog.classList.remove('leaving');
-      if (!confirmation.hidden) {
-        confirmation.hidden = true;
-        form.hidden = false;
-        status.textContent = '';
-      }
+    if (!dialog.open || !dialog.classList.contains('visible')) return;
+    dialog.classList.remove('visible');
+    // Wait for the actual transition, including shorter reversals on quick taps.
+    const fade = dialog.getAnimations().find(animation => animation.transitionProperty === 'opacity');
+    if (fade) {
+      fade.finished.then(finishClose, finishClose);
+    } else {
+      finishClose();
     }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-    dialog.classList.add('leaving');
-    setTimeout(finish, 170);
+  }
+
+  function finishClose() {
+    dialog.close();
+    if (!confirmation.hidden) {
+      confirmation.hidden = true;
+      form.hidden = false;
+      status.textContent = '';
+    }
   }
 
   document.querySelectorAll('[data-contact]').forEach(link => link.addEventListener('click', open));
@@ -51,11 +72,22 @@
 
   function validate(input) {
     const text = input.value.trim();
-    let valid = input.validity.valid && (!input.required || text.length > 0);
+    const missing = input.required && !text;
+    let valid = input.validity.valid && !missing;
     if (input.type === 'url' && text) valid &&= /^https?:\/\//i.test(text);
     if (input.type === 'email') valid &&= /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text);
-    input.setAttribute('aria-invalid', String(!valid));
-    document.getElementById(input.name + '-error').hidden = valid;
+    const error = document.getElementById(input.name + '-error');
+    error.hidden = valid;
+    if (valid) {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    } else {
+      const copy = messages[document.documentElement.lang];
+      error.textContent = missing ? copy.required : copy[input.type] || input.validationMessage;
+      error.classList.toggle('missing', missing);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', error.id);
+    }
     return valid;
   }
   inputs.forEach(input => {
@@ -79,7 +111,9 @@
     failure.hidden = true;
     const invalid = inputs.filter(input => !validate(input));
     if (invalid.length) {
-      invalid[0].focus();
+      const first = invalid[0];
+      first.focus({preventScroll: true});
+      first.closest('.field').scrollIntoView({block: 'nearest', behavior: 'instant'});
       return;
     }
     const data = new FormData(form);

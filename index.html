@@ -209,35 +209,41 @@
         <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
         <fieldset>
           <div class="pair">
-            <label><span lang="en">Your name</span><span lang="ja">お名前</span>
-              <input name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error">
-              <small id="name-error" hidden><span lang="en">Enter your name.</span><span lang="ja">お名前を入力してください。</span></small>
-            </label>
-            <label><span lang="en">Email address</span><span lang="ja">メールアドレス</span>
-              <input type="email" name="email" autocomplete="email" maxlength="254" required aria-describedby="email-error" placeholder="you@example.com">
-              <small id="email-error" hidden><span lang="en">Enter a valid email address.</span><span lang="ja">正しいメールアドレスを入力してください。</span></small>
-            </label>
+            <div class="field">
+              <label for="contact-name"><span lang="en">Your name</span><span lang="ja">お名前</span></label>
+              <input id="contact-name" name="name" autocomplete="name" maxlength="100" required>
+              <small id="name-error" hidden></small>
+            </div>
+            <div class="field">
+              <label for="contact-email"><span lang="en">Email address</span><span lang="ja">メールアドレス</span></label>
+              <input type="email" id="contact-email" name="email" autocomplete="email" maxlength="254" required placeholder="you@example.com">
+              <small id="email-error" hidden></small>
+            </div>
           </div>
-          <label><span lang="en">Inquiry type</span><span lang="ja">お問い合わせ種別</span>
-            <select name="inquiry" required aria-describedby="inquiry-error">
+          <div class="field">
+            <label for="contact-inquiry"><span lang="en">Inquiry type</span><span lang="ja">お問い合わせ種別</span></label>
+            <select id="contact-inquiry" name="inquiry" required>
               <option value="">Select a topic</option>
               <option>Job opportunity</option><option>Project inquiry</option>
               <option>Collaboration</option><option>General inquiry</option>
             </select>
-            <small id="inquiry-error" hidden><span lang="en">Choose an inquiry type.</span><span lang="ja">種別を選択してください。</span></small>
-          </label>
-          <label><span lang="en">Subject</span><span lang="ja">件名</span>
-            <input type="text" name="subject" maxlength="150" required aria-describedby="subject-error">
-            <small id="subject-error" hidden><span lang="en">Enter a subject.</span><span lang="ja">件名を入力してください。</span></small>
-          </label>
-          <label><span lang="en">Message</span><span lang="ja">お問い合わせ内容</span>
-            <textarea name="message" rows="3" maxlength="4000" required aria-describedby="message-error"></textarea>
-            <small id="message-error" hidden><span lang="en">Write a message.</span><span lang="ja">内容を入力してください。</span></small>
-          </label>
-          <label><span lang="en">Document link <span class="optional">(optional)</span></span><span lang="ja">資料のリンク <span class="optional">（任意）</span></span>
-            <input type="url" name="document_link" placeholder="https://" maxlength="1500" aria-describedby="document_link-error">
-            <small id="document_link-error" hidden><span lang="en">Use a complete https:// or http:// link.</span><span lang="ja">https:// または http:// から始まるURLを入力してください。</span></small>
-          </label>
+            <small id="inquiry-error" hidden></small>
+          </div>
+          <div class="field">
+            <label for="contact-subject"><span lang="en">Subject</span><span lang="ja">件名</span></label>
+            <input type="text" id="contact-subject" name="subject" maxlength="150" required>
+            <small id="subject-error" hidden></small>
+          </div>
+          <div class="field">
+            <label for="contact-message"><span lang="en">Message</span><span lang="ja">お問い合わせ内容</span></label>
+            <textarea id="contact-message" name="message" rows="3" maxlength="4000" required></textarea>
+            <small id="message-error" hidden></small>
+          </div>
+          <div class="field">
+            <label for="contact-document_link"><span lang="en">Document link <span class="optional">(optional)</span></span><span lang="ja">資料のリンク <span class="optional">（任意）</span></span></label>
+            <input type="url" id="contact-document_link" name="document_link" placeholder="https://" maxlength="1500">
+            <small id="document_link-error" hidden></small>
+          </div>
         </fieldset>
         <p class="failure" role="alert" hidden>
           <span lang="en">We couldn’t confirm delivery. Your message is still here. Try again or </span><span lang="ja">送信を確認できませんでした。入力内容は残っています。もう一度お試しいただくか、</span><a href="mailto:shahshambhu923@gmail.com"><span lang="en">email me directly</span><span lang="ja">メールでご連絡ください</span></a><span lang="en">.</span><span lang="ja">。</span>

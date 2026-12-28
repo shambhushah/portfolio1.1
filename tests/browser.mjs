@@ -203,7 +203,7 @@ try {
       await pause(24);
       const modal = await run(`(() => {
         const d = document.querySelector('dialog'), r=d.getBoundingClientRect();
-        return {open:d.open,overflow:d.scrollWidth-d.clientWidth,
+        return {open:d.open,overflow:d.scrollWidth-d.clientWidth,height:r.height,content:d.scrollHeight,
           inside:r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&r.top>=-1,
           hidden:!!d.querySelector('form').hidden,
           topic:d.querySelector('select').selectedOptions[0].textContent,
@@ -215,10 +215,54 @@ try {
       await click('[type=submit]');
       assert.equal(await run("document.querySelectorAll('[aria-invalid=true]').length"),5);
       assert.equal(await run('document.activeElement.name'),'name');
+      const empty = await run(`(() => {
+        const dialog=document.querySelector('dialog');
+        const missing=[...dialog.querySelectorAll('small.missing:not([hidden])')];
+        const label=dialog.querySelector('label').getBoundingClientRect();
+        return {
+          height:dialog.getBoundingClientRect().height,content:dialog.scrollHeight,
+          visible:label.top>=dialog.querySelector('.sheet-head').getBoundingClientRect().bottom-1,
+          count:missing.length,
+          aligned:missing.every(error=>{
+            const r=error.getBoundingClientRect(), field=error.closest('.field');
+            const input=field.querySelector('[required]'), title=field.querySelector('label');
+            return error.innerText==='${lang==='ja'?'必須です':'Required'}' &&
+              title.control===input && input.getAttribute('aria-describedby')===error.id &&
+              r.left>=title.getBoundingClientRect().right && r.bottom<=input.getBoundingClientRect().top;
+          })
+        };
+      })()`);
+      assert(empty.height===modal.height && empty.content===modal.content &&
+        empty.visible && empty.count===5 && empty.aligned,JSON.stringify({width,height,lang,modal,empty}));
+      if(capture) await screenshot('errors-'+width+'-'+lang);
+      const typing = await run(`(() => {
+        const dialog=document.querySelector('dialog'), form=dialog.querySelector('form');
+        const email=form.elements.email, link=form.elements.document_link;
+        const send=form.querySelector('[type=submit]');
+        const height=dialog.scrollHeight, top=send.offsetTop;
+        function check(field,value,expected) {
+          field.value=value;
+          field.dispatchEvent(new Event('input',{bubbles:true}));
+          const error=document.getElementById(field.name+'-error');
+          return dialog.scrollHeight===height && send.offsetTop===top && dialog.scrollWidth===dialog.clientWidth &&
+            (expected ? !error.hidden && error.innerText.includes(expected) &&
+              error.getBoundingClientRect().bottom<=field.getBoundingClientRect().top :
+              error.hidden && !field.hasAttribute('aria-invalid'));
+        }
+        const partial=['a','a@','a@example','a@example.'].every(value=>check(email,value,'a@example.com'));
+        const complete=check(email,'a@example.com','');
+        link.value='bad link';
+        form.requestSubmit();
+        const badLink=check(link,'https://','https://');
+        const corrected=check(link,'https://example.com','');
+        form.reset();
+        return {partial,complete,badLink,corrected};
+      })()`);
+      assert(Object.values(typing).every(Boolean),JSON.stringify({width,height,lang,typing}));
       assert.equal(await run('requests.length'),0);
       await click('dialog .close');
       assert(await run("!document.querySelector('dialog').open && document.activeElement.matches('nav [data-contact]')"));
-      await run("document.querySelectorAll('[aria-invalid]').forEach(e=>{e.removeAttribute('aria-invalid');e.nextElementSibling.hidden=true})");
+      await run("document.querySelectorAll('[aria-invalid]').forEach(e=>{e.removeAttribute('aria-invalid');e.removeAttribute('aria-describedby');e.nextElementSibling.hidden=true})");
     }
     console.log('Checked both languages',width,height);
   }
@@ -241,6 +285,16 @@ try {
       f.elements.name.value='   '; f.elements.email.value='broken@'; f.elements.document_link.value='javascript:alert(1)';
       f.requestSubmit();`);
     assert.equal(await run("document.querySelectorAll('[aria-invalid=true]').length"),6);
+    assert(await run(`document.querySelectorAll('small.missing:not([hidden])').length===4 &&
+      document.querySelector('#email-error').innerText.includes('a@example.com') &&
+      document.querySelector('#document_link-error').innerText.includes('https://')`));
+    assert(await run(`(() => {
+      const email=f.elements.email, error=document.getElementById('email-error');
+      email.value=''; email.dispatchEvent(new Event('input'));
+      if (error.textContent!=='${lang==='ja'?'必須です':'Required'}') return false;
+      email.value='contact@example.com'; email.dispatchEvent(new Event('input'));
+      return error.hidden && !email.hasAttribute('aria-describedby') && !email.hasAttribute('aria-invalid');
+    })()`));
     await run(`f.elements.name.value='Test'; f.elements.email.value='contact@example.com'; f.elements.subject.value='Job opening';
       f.elements.inquiry.selectedIndex=1; f.elements.message.value='  テスト message  '; f.elements.document_link.value='https://example.com/job';`);
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
@@ -268,6 +322,59 @@ try {
     console.log('Navigation, disclosures, validation, draft, success and errors',width,lang);
   }
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  for (const [width,height] of [[1366,768],[820,1180],[390,844],[320,568]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=560});
+    await run(`document.getElementById('skills').scrollIntoView({behavior:'instant'})`);
+    await pause(40);
+    const before=await run("document.getElementById('skills').getBoundingClientRect().top");
+    await click('[data-locale=ja]');
+    await pause(420);
+    const changed=await run(`({
+      lang:document.documentElement.lang,
+      top:document.getElementById('skills').getBoundingClientRect().top,
+      resume:document.querySelector('#resume').hreflang,
+      indicator:parseFloat(getComputedStyle(document.querySelector('.switch'),'::after').left)
+    })`);
+    assert(changed.lang==='ja' && changed.resume==='ja' && changed.indicator>40 &&
+      Math.abs(before-changed.top)<2,JSON.stringify({width,before,changed}));
+    await run("window.scrollTo({top:document.body.scrollHeight,behavior:'instant'})");
+    for (const lang of ['en','ja','en']) {
+      await click('[data-locale='+lang+']');
+      await pause(50);
+    }
+    await pause(420);
+    assert(await run(`document.documentElement.lang==='en' && document.querySelector('#resume').hreflang==='en'
+      && document.querySelector('[data-locale=en]').getAttribute('aria-pressed')==='true'
+      && new URL(location.href).searchParams.get('lang')==='en'
+      && Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY)<2`), 'Rapid language switch at '+width);
+    // Closing during entry must reverse from the current opacity without a jump.
+    const motion=await run(`(async () => {
+      const trigger=document.querySelector('footer [data-contact]');
+      const start=scrollY;
+      const opacity=()=>Number(getComputedStyle(d).opacity);
+      const sample=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+      trigger.focus({preventScroll:true});
+      trigger.click();
+      const t=performance.now();
+      while (opacity()<.3 && performance.now()-t<600) await sample();
+      const before=opacity();
+      d.querySelector('.close').click();
+      const after=opacity();
+      while (d.open && performance.now()-t<1100) await sample();
+      return {before,after,closed:!d.open,position:scrollY-start,focus:document.activeElement===trigger};
+    })()`);
+    assert(motion.before>0 && motion.before<1 && Math.abs(motion.before-motion.after)<.05 &&
+      motion.closed && motion.focus && !motion.position,JSON.stringify({width,motion}));
+    await click('nav [data-contact]');
+    await pause(350);
+    for(const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    await pause(80);
+    assert(await run(`d.open && Number(getComputedStyle(d).opacity)>0 && Number(getComputedStyle(d).opacity)<1`));
+    await pause(220);
+    assert(await run("!d.open && document.activeElement.matches('nav [data-contact]')"));
+    console.log('Contact opening, interrupted close, Escape and focus return',width);
+    console.log('Language transition, scroll position and rapid taps',width);
+  }
   await click('nav a[href="#work"]');
   await pause(1250);
   assert(await run(`document.querySelector('nav [aria-current]')?.hash==='#work' &&
@@ -276,7 +383,7 @@ try {
   await pause(320);
   assert(await run('d.open'));
   for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:8,y:5,button:'left',clickCount:1});
-  await pause(240);
+  await pause(300);
   assert(await run('!d.open'));
   await send('Page.navigate',{url:origin+'/'});
   await pause(320);
