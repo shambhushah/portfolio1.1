@@ -99,6 +99,19 @@ try {
         overflowNodes:[...document.querySelectorAll('article,dt,dd,nav,.switch,h1,.name,.actions,p,h2,h3,footer')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.nodeName+'.'+n.className)
       })`);
       assert.equal(check.lang,lang); assert.equal(check.selected,lang); assert.equal(check.overflow,0);
+      if (width<=560) {
+        const phone=await run(`(() => {
+          const targets=[...document.querySelectorAll('nav a,.switch button,.actions a')];
+          return {
+            header:document.querySelector('header').offsetHeight,
+            small:targets.filter(a=>a.offsetHeight<44 || a.offsetWidth<44).map(a=>a.innerText),
+            rows:new Set(targets.filter(a=>a.closest('.actions')).map(a=>a.getBoundingClientRect().top)).size,
+            bodySize:parseFloat(getComputedStyle(document.querySelector('.intro p[lang="${lang}"]')).fontSize)
+          };
+        })()`);
+        assert(phone.header<=92 && phone.bodySize>=16 && !phone.small.length &&
+          (width<360 || phone.rows===1), JSON.stringify({width,lang,phone}));
+      }
       if (width <= 980) {
         assert(await run("document.querySelector('#education dd').clientWidth >= document.querySelector('#education dl').clientWidth-2"));
       }

@@ -234,19 +234,67 @@ html[lang=ja] .actions { font-size: .97rem }
   html[lang=ja] .actions { font-size: .9rem }
   html[lang=ja] .primary { padding: 12px }
 }
-@media(max-width:390px) {
-  body { width: 92% }
-  .name { font-size: 1.09rem }
-  button { font-size: .875rem; padding: 0 8px }
-  html[lang=ja] .actions { font-size: .875rem }
+@media(max-width:560px) {
+  body { width: min(92%, 100% - 28px) }
+  header { gap: 0 8px; padding-top: 2px }
+  .name { min-height: 44px; font-size: 1.04rem }
+  nav, html[lang=ja] nav { font-size: clamp(.8125rem,3.55vw,.9rem); gap: 3px; font-weight: 600 }
+  nav a { min-width: 44px }
+  nav a::after { bottom: 3px; border-top-width: 2px }
+  /* Keep the visible switch compact without reducing its touch area. */
+  .switch { position: relative; isolation: isolate; border: 0; gap: 0; padding: 0 }
+  .switch::before, .switch button::before {
+    content: ""; position: absolute; z-index: -1; border-radius: 32px;
+  }
+  .switch::before { inset: 5px 0; border: 1px solid var(--blue) }
+  .switch button { position: relative; font-size: .8125rem; padding: 0 9px; min-width: 44px; min-height: 44px; background: transparent }
+  .switch button::before { inset: 8px 3px }
+  .switch button[aria-pressed=true]::before { background: var(--blue) }
+  .switch button[aria-pressed=false]:hover::before { background: var(--tint) }
+
+  main section, footer { padding-block: 28px }
+  .intro { padding: 24px 0; gap: 18px }
+  .location, .caption, .date, .tech, footer p { font-size: .875rem }
+  .location { gap: 5px }
+  h1 { font-size: min(11.3vw,3.25rem); margin: .32em 0 .52em }
+  html[lang=ja] h1 { font-size: min(8.9vw,2.625rem) }
+  .intro p, html[lang=ja] .intro p, .current p:not(.caption), article p, dt { font-size: 1rem }
+  .intro p, .current p:not(.caption), article p { line-height: 1.55 }
+  html[lang=ja] main p { line-height: 1.7 }
+  .actions, html[lang=ja] .actions { font-size: .875rem; gap: 8px; margin-top: 18px }
+  .actions > a { min-height: 44px; line-height: 1.2 }
+  .actions > a.primary { padding: 8px 10px }
+  .download { padding: 4px 9px; font-size: .875rem; gap: 6px }
+  .download svg { width: 18px; height: 18px }
+  .download small { font-size: .75rem; margin-top: 1px }
+  .profiles { gap: 2px }
+  .profiles a { position: relative; border: 0 }
+  .profiles a::before { content: ""; position: absolute; inset: 4px; border: 1px solid #aab5d4; border-radius: 50% }
+  .profiles a:is(:hover,:focus-visible)::before { border-color: var(--blue) }
+  .profiles svg { width: 19px; height: 19px }
+  .profiles a[aria-label="LinkedIn"] svg { width: 17px; height: 17px }
+  .current { gap: 14px }
+  h2 { font-size: 1.625rem; margin-bottom: .7em }
+  .current h2, html[lang=ja] h2 { font-size: 1.5rem }
+  .label, html[lang=ja] .label { font-size: .8125rem; margin-bottom: 10px }
+  summary { font-size: .9375rem; margin-top: .65em; padding-block: 10px; min-height: 44px }
+  .columns { gap: 26px }
+  article { grid-template-columns: 56px 1fr; gap: 8px 10px }
+  article svg { width: 56px }
+  h3, html[lang=ja] h3 { font-size: 1.125rem }
+  dl div { padding-block: 14px }
+  .contact-heading { margin-bottom: 8px; gap: 10px }
+  footer .contact-links a { font-size: .9375rem }
+}
+@media(min-width:360px) and (max-width:374px) {
+  .actions, html[lang=ja] .actions { column-gap: 6px }
+  .actions > a.primary { padding-inline: 8px }
+  .download { padding-inline: 7px }
 }
 @media(max-width:360px) {
   article { grid-template-columns: 52px 1fr; gap: 8px }
   article svg { width: 52px }
   html[lang=ja] h3 { font-size: 1.125rem; letter-spacing: 0 }
-}
-@media(max-width:480px) {
-  nav, html[lang=ja] nav { font-size: clamp(.875rem, 3.8vw, 1rem); gap: 4px }
 }
 @media (max-height: 500px) and (min-width: 590px) and (max-width: 980px) {
   header { min-height: 58px; padding-top: 0; gap: 12px }
