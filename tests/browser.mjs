@@ -178,6 +178,14 @@ try {
       const projects = await run(`[...document.querySelectorAll('.selected article')].map(article =>
         ({id:article.id, name:article.querySelector('h3').innerText, text:article.innerText}))`);
       const tourism = projects.find(item => item.id==='tourism');
+      const game = projects.find(item => item.id==='letter-rain');
+      assert.equal(game?.name, 'Letter Rain');
+      assert(game.text.includes(lang==='ja'?'Letter Rainで遊ぶ':'Play Letter Rain'));
+      assert(await run(`(() => {
+        const link=document.querySelector('#letter-rain a');
+        return link.href==='https://letter-rain-with-pip.stilllapwing512.chatgpt.site/' &&
+          link.target==='_blank' && link.relList.contains('noopener') && link.offsetHeight>=44;
+      })()`));
       const homestay = projects.find(item => item.name.includes(lang==='ja'?'民泊':'Homestay'));
       assert(tourism?.name && homestay && tourism.id!==homestay.id);
       assert(tourism.name.includes(lang==='ja'?'小豆島':'Shodoshima'));
