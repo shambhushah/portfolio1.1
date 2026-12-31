@@ -59,8 +59,14 @@
       try { localStorage.setItem(key, lang); } catch { /* The toggle still works. */ }
       const current = new URL(location.href);
       current.searchParams.set('lang', lang);
-      try { history.replaceState(null, '', current); } catch { /* Some file previews restrict history. */ }
+      try { history.replaceState(history.state, '', current); } catch { /* Some file previews restrict history. */ }
     }
+
+    window.addEventListener('popstate', () => {
+      const lang = new URL(location.href).searchParams.get('lang');
+      requestedLang = valid(lang) ? lang : initial;
+      if (document.documentElement.lang !== requestedLang) apply(requestedLang);
+    });
 
     controls.forEach(button => button.addEventListener('click', () => {
       const lang = button.dataset.locale;

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { StringDecoder } from 'node:string_decoder';
 
-const origin = 'http://localhost:4173';
+const origin = 'http://127.0.0.1:4173';
 const profile = mkdtempSync(join(tmpdir(), 'portfolio-browser-'));
 const downloads = join(profile, 'downloads');
 const chrome = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -217,17 +217,19 @@ try {
       if(capture) await screenshot('scrolled-'+width+'-'+lang);
       for(const id of ['education','experience','skills','work']){
         await click('nav a[href="#'+id+'"]');
-        // A tab returning from the PDF viewer may need extra frames to process the hash change.
+        // A tab returning from the PDF viewer may need extra frames to settle.
         for (let attempt=0; attempt<12; attempt++) {
           await pause(25);
-          if (await run(`location.hash==='#${id}' && document.querySelector('nav [aria-current]')?.hash===location.hash`)) break;
+          if (await run(`document.querySelector('nav [aria-current]')?.hash==='#${id}'`)) break;
         }
         const state=await run(`(() => {
           const section=document.getElementById('${id}').getBoundingClientRect();
           const bar=document.querySelector('header').getBoundingClientRect();
-          return {current:document.querySelector('nav [aria-current]')?.hash,below:section.top>=bar.bottom-1&&section.top<innerHeight,top:bar.top};
+          return {current:document.querySelector('nav [aria-current]')?.hash,below:section.top>=bar.bottom-1&&section.top<innerHeight,top:bar.top,
+            hash:location.hash,focus:document.activeElement.id,animations:document.querySelector('.section-progress').getAnimations().length};
         })()`);
         assert(state.top===0 && state.below && state.current==='#'+id,JSON.stringify({width,height,lang,id,state}));
+        assert(!state.hash && state.focus===id && state.animations===0,JSON.stringify({width,height,lang,id,state}));
         if(id==='work'&&capture) await screenshot('work-'+width+'-'+lang);
       }
       await click('.name');
@@ -307,7 +309,7 @@ try {
     for(const anchor of ['work','skills','experience','top']) {
       await click('a[href="#'+anchor+'"]');
       await pause(40);
-      assert(await run(`location.hash==='#${anchor}'&&document.getElementById('${anchor}').getBoundingClientRect().top<innerHeight`));
+      assert(await run(`!location.hash && document.getElementById('${anchor}').getBoundingClientRect().top<innerHeight`));
     }
     await click('.actions .primary');
     await click('summary');
@@ -422,6 +424,31 @@ try {
   await send('Page.navigate',{url:origin+'/'});
   await pause(320);
   assert.equal(await run('document.documentElement.lang'),'en');
+  // The section changes immediately. The progress line is visual feedback only.
+  const startUrl = await run('location.href');
+  await click('nav a[href="#work"]');
+  await pause(70);
+  assert(await run(`document.activeElement.id==='work' &&
+    document.querySelector('.section-progress').getAnimations().length===1`));
+  const workY = await run('scrollY');
+  await click('nav a[href="#skills"]');
+  await click('nav a[href="#education"]');
+  await pause(420);
+  assert.equal(await run('location.href'),startUrl);
+  assert(await run(`document.querySelector('nav [aria-current]').hash==='#education' &&
+    document.querySelector('.section-progress').getAnimations().length===0 &&
+    getComputedStyle(document.querySelector('.section-progress')).opacity==='0'`));
+  await run('history.go(-2)');
+  await pause(250);
+  assert(await run(`Math.abs(scrollY-${workY})<2 && document.querySelector('nav [aria-current]').hash==='#work'`));
+  await run('history.forward()');
+  await pause(250);
+  assert.equal(await run('document.querySelector("nav [aria-current]").hash'),'#skills');
+  await send('Page.navigate',{url:origin+'/?lang=ja#experience'});
+  await pause(450);
+  assert(await run(`document.documentElement.lang==='ja' &&
+    document.querySelector('nav [aria-current]').hash==='#experience'`));
+  console.log('Section progress, stable URL, rapid clicks, history and deep links');
   assert.deepEqual(errors,[]);
   console.log('All browser checks passed. No live form submissions.');
 } finally {clearTimeout(timer);child.kill();}
